@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vàng & Tài sản
 
-## Getting Started
+App theo dõi **giá vàng SJC / nhẫn / thế giới** và **quản lý tài sản vàng riêng tư theo tài khoản email**.
 
-First, run the development server:
+- Next.js 16 (App Router) + Supabase (Auth + Postgres + RLS)
+- Đăng ký / đăng nhập bằng **email + mật khẩu** thật
+- Mỗi người **chỉ thấy tài sản của chính mình** (khoá ở tầng database bằng RLS)
+- Giá vàng thế giới (XAU/USD) + tỷ giá USD/VND **cập nhật tự động** mỗi ngày (cron)
+- Giá SJC/nhẫn: chủ trang **nhập tay** tại `/admin` (và hệ thống ước lượng theo thế giới giữa các lần nhập)
+- Biểu đồ xu hướng theo tháng, phân tích kỹ thuật
+
+---
+
+## 1. Tạo dự án Supabase (miễn phí)
+
+1. Vào https://supabase.com → **New project**. Đặt tên, chọn region gần (Singapore).
+2. Vào **Project Settings → API**, copy 3 giá trị:
+   - `Project URL` → `NEXT_PUBLIC_SUPABASE_URL`
+   - `anon public` key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `service_role` key → `SUPABASE_SERVICE_ROLE_KEY` _(bí mật, chỉ dùng ở server)_
+3. Vào **SQL Editor → New query**:
+   - Dán toàn bộ `supabase/schema.sql` → **Run**
+   - Dán toàn bộ `supabase/seed.sql` → **Run** (dữ liệu mẫu để hiển thị ngay)
+4. (Tuỳ chọn) **Authentication → Providers → Email**:
+   - Để dùng cho gia đình cho nhanh: **tắt "Confirm email"** (đăng ký xong vào luôn).
+   - Muốn chắc chắn hơn: giữ bật (người dùng phải bấm link trong email để kích hoạt).
+
+## 2. Chạy ở máy
 
 ```bash
+cp .env.example .env.local   # rồi điền các key ở trên vào .env.local
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Mở http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Đặt `ADMIN_EMAIL` = email bạn dùng để được quyền nhập giá tay tại `/admin`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 3. Deploy lên Vercel (miễn phí)
 
-## Learn More
+1. Đưa code lên GitHub (hoặc dùng `npx vercel` để deploy trực tiếp từ máy).
+2. Vào https://vercel.com → **Add New → Project** → chọn repo.
+3. **Environment Variables**: thêm đúng các biến trong `.env.example`
+   (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+   `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `ADMIN_EMAIL`,
+   `NEXT_PUBLIC_SITE_URL` = URL Vercel sau khi có).
+4. **Deploy**. Cron trong `vercel.json` sẽ tự chạy **10:00 UTC = 17:00 giờ VN** mỗi ngày.
+5. Quay lại Supabase → **Authentication → URL Configuration**: thêm URL Vercel vào
+   `Site URL` và `Redirect URLs` (để link xác thực email trỏ đúng).
 
-To learn more about Next.js, take a look at the following resources:
+## Cập nhật giá tay
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Đăng nhập bằng `ADMIN_EMAIL` → vào `/admin` → nhập giá SJC/nhẫn hôm nay → **Lưu**.
+Giá thế giới & tỷ giá tự lấy. Giữa các lần nhập tay, cron ước lượng giá trong nước
+theo biến động thế giới.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Chạy cron thủ công (test)
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+GET /api/cron/update-prices?secret=<CRON_SECRET>
+```
