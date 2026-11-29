@@ -60,3 +60,9 @@ theo biến động thế giới.
 ```
 GET /api/cron/update-prices?secret=<CRON_SECRET>
 ```
+
+## Giấy phép
+
+Phát hành theo giấy phép [MIT](LICENSE): được dùng, sửa, chia sẻ, kể cả cho mục đích thương mại, miễn giữ lại thông báo bản quyền.
+
+Giá vàng trong app chỉ để tham khảo, không phải lời khuyên đầu tư.
