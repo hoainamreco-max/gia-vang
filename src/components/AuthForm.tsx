@@ -8,7 +8,13 @@ import {
   type AuthState,
 } from "@/app/auth/actions";
 
-export default function AuthForm({ mode }: { mode: "login" | "register" }) {
+export default function AuthForm({
+  mode,
+  notice,
+}: {
+  mode: "login" | "register";
+  notice?: string;
+}) {
   const isLogin = mode === "login";
   const action = isLogin ? signInAction : signUpAction;
   const [state, formAction, pending] = useActionState<AuthState, FormData>(
@@ -30,6 +36,12 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
             ? "Đăng nhập để quản lý tài sản vàng của riêng bạn."
             : "Đăng ký bằng email để theo dõi tài sản của bạn — riêng tư, không ai khác xem được."}
         </p>
+
+        {notice && (
+          <div className="auth-note" role="status">
+            {notice}
+          </div>
+        )}
 
         <form action={formAction} className="auth-form">
           <label className="auth-label">

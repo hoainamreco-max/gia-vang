@@ -51,6 +51,17 @@ export default function AssetsManager({
     setNote("");
   }
 
+  // Tổng cộng cả danh mục
+  let totalCost = 0;
+  let totalValue = 0;
+  for (const h of holdings) {
+    const v = valuateHolding(h, latest);
+    totalCost += v.cost;
+    totalValue += v.value;
+  }
+  const totalPl = totalValue - totalCost;
+  const totalPlPct = totalCost > 0 ? (totalPl / totalCost) * 100 : 0;
+
   return (
     <>
       {/* FORM THÊM */}
@@ -230,6 +241,24 @@ export default function AssetsManager({
                   );
                 })}
               </tbody>
+              <tfoot>
+                <tr className="total-row">
+                  <td colSpan={3}>
+                    <b>Tổng cộng · {holdings.length} khoản</b>
+                  </td>
+                  <td className="mono">
+                    <b>{fmtTr(totalCost)}</b>
+                  </td>
+                  <td className="mono price-sell">
+                    <b>{fmtTr(totalValue)}</b>
+                  </td>
+                  <td className={`mono ${totalPl >= 0 ? "up" : "down"}`}>
+                    <b>{fmtSignedTr(totalPl)}</b>
+                    <div className="unit">{fmtPct(totalPlPct)}</div>
+                  </td>
+                  <td></td>
+                </tr>
+              </tfoot>
             </table>
           </div>
         )}

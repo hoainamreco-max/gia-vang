@@ -13,6 +13,45 @@ export const maxDuration = 30;
 const XAU_URL = "https://api.gold-api.com/price/XAU"; // {price} USD/oz
 const FX_URL = "https://open.er-api.com/v6/latest/USD"; // {rates:{VND}}
 
+// Giá vàng SJC (miếng + nhẫn) — khớp 100% trang sjc.com.vn/gia-vang-online.
+// Trang SJC gốc chặn fetch server (Cloudflare) nên dùng vnappmob — bản sao
+// công khai, miễn phí; mỗi lần chạy tự xin 1 key (hết hạn ~15 ngày).
+const SJC_KEY_URL = "https://vapi.vnappmob.com/api/request_api_key?scope=gold";
+const SJC_URL = "https://vapi.vnappmob.com/api/v2/gold/sjc";
+
+interface SjcPrices {
+  miengBuy: number;
+  miengSell: number;
+  nhanBuy: number;
+  nhanSell: number;
+}
+
+// Lấy giá SJC theo đơn vị triệu đồng/lượng. Trả null nếu nguồn lỗi.
+async function fetchSjc(): Promise<SjcPrices | null> {
+  try {
+    const keyRes = await fetch(SJC_KEY_URL, { cache: "no-store" });
+    const key = (await keyRes.json())?.results;
+    if (!key) return null;
+    const res = await fetch(SJC_URL, {
+      headers: { Authorization: `Bearer ${key}` },
+      cache: "no-store",
+    });
+    const d = (await res.json())?.results?.[0];
+    if (!d) return null;
+    const miengBuy = +(Number(d.buy_1l) / 1e6).toFixed(2);
+    const miengSell = +(Number(d.sell_1l) / 1e6).toFixed(2);
+    const nhanBuy = +(Number(d.buy_nhan1c) / 1e6).toFixed(2);
+    const nhanSell = +(Number(d.sell_nhan1c) / 1e6).toFixed(2);
+    // Hợp lệ khi giá miếng/nhẫn > 1 triệu (lọc dữ liệu rác / 0).
+    if (miengSell > 1 && miengBuy > 1 && nhanSell > 1 && nhanBuy > 1) {
+      return { miengBuy, miengSell, nhanBuy, nhanSell };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 function todayVN(): string {
   // YYYY-MM-DD theo giờ Việt Nam
   return new Date().toLocaleDateString("en-CA", {
@@ -47,10 +86,11 @@ export async function GET(request: NextRequest) {
   try {
     const admin = createAdminClient();
 
-    // 1) Lấy world + tỷ giá (song song)
-    const [xauRes, fxRes] = await Promise.all([
+    // 1) Lấy world + tỷ giá + giá SJC (song song)
+    const [xauRes, fxRes, sjc] = await Promise.all([
       fetch(XAU_URL, { cache: "no-store" }),
       fetch(FX_URL, { cache: "no-store" }),
+      fetchSjc(),
     ]);
     const xau = await xauRes.json();
     const fx = await fxRes.json();
@@ -86,6 +126,13 @@ export async function GET(request: NextRequest) {
       nhan_buy = todayRow.nhan_buy;
       nhan_sell = todayRow.nhan_sell;
       source = todayRow.source ?? "manual";
+    } else if (sjc) {
+      // Giá thật từ SJC (sjc.com.vn/gia-vang-online).
+      mieng_buy = sjc.miengBuy;
+      mieng_sell = sjc.miengSell;
+      nhan_buy = sjc.nhanBuy;
+      nhan_sell = sjc.nhanSell;
+      source = "sjc";
     } else if (last) {
       // Ước lượng: giữ chênh lệch SJC−thế giới và biên mua/bán như lần gần nhất.
       const lastWorldTr = worldTrPerLuong(last.world_usd, last.usd_vnd);

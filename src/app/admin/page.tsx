@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AdminForm from "@/components/AdminForm";
+import IdleTimeout from "@/components/IdleTimeout";
 import { getPrices } from "@/lib/data";
 import { createClient, hasSupabaseEnv } from "@/lib/supabase/server";
 
@@ -22,6 +23,7 @@ export default async function AdminPage() {
 
   return (
     <>
+      <IdleTimeout minutes={10} />
       <Header email={user.email ?? null} />
       <main className="container" style={{ padding: "28px 16px" }}>
         <h1 style={{ fontSize: "1.5rem", fontWeight: 800 }}>Quản trị giá vàng</h1>

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AssetsManager from "@/components/AssetsManager";
+import IdleTimeout from "@/components/IdleTimeout";
 import { getPrices } from "@/lib/data";
 import { createClient, hasSupabaseEnv } from "@/lib/supabase/server";
 import {
@@ -57,13 +58,15 @@ export default async function AssetsPage() {
 
   return (
     <>
+      <IdleTimeout minutes={10} />
       <Header email={user.email ?? null} />
       <main className="container" style={{ padding: "28px 16px 10px" }}>
         <h1 style={{ fontSize: "1.6rem", fontWeight: 800, margin: "0 0 4px" }}>
           Tài sản vàng của tôi
         </h1>
         <p style={{ color: "var(--muted)", marginTop: 0 }}>
-          Chỉ mình bạn ({user.email}) xem được danh mục này.
+          Chỉ mình bạn ({user.email}) xem được danh mục này. Phiên sẽ tự
+          đăng xuất sau 10 phút không thao tác để bảo mật.
         </p>
 
         <div className="summary-grid">

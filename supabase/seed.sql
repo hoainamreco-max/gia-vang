@@ -3,22 +3,12 @@
 -- ║  Dùng để app có số hiển thị ngay; cron sẽ cập nhật giá thật.    ║
 -- ╚══════════════════════════════════════════════════════════════╝
 
--- Lịch sử theo tháng (12 tháng) + hôm nay. source='seed'
-insert into public.prices (date, world_usd, usd_vnd, mieng_buy, mieng_sell, nhan_buy, nhan_sell, source) values
-  ('2025-11-01', 3150.00, 25250, 95.0, 97.5,  93.8, 95.6,  'seed'),
-  ('2025-12-01', 3240.00, 25300, 98.0, 100.5, 96.6, 98.4,  'seed'),
-  ('2026-01-01', 3310.00, 25350, 100.5,103.0, 99.0, 100.9, 'seed'),
-  ('2026-02-01', 3400.00, 25400, 103.5,106.0, 101.9,103.9, 'seed'),
-  ('2026-03-01', 3480.00, 25450, 106.0,108.5, 104.3,106.4, 'seed'),
-  ('2026-04-01', 3560.00, 25500, 108.5,111.0, 106.7,108.9, 'seed'),
-  ('2026-05-01', 3620.00, 25520, 110.5,113.0, 108.7,110.8, 'seed'),
-  ('2026-06-01', 3680.00, 25550, 112.5,115.0, 110.6,112.8, 'seed'),
-  ('2026-07-01', 3730.00, 25580, 114.0,116.5, 112.1,114.2, 'seed'),
-  ('2026-08-01', 3780.00, 25600, 115.5,118.0, 113.5,115.7, 'seed'),
-  ('2026-09-01', 3830.00, 25630, 116.8,120.0, 115.4,117.6, 'seed'),
-  ('2026-10-01', 3880.00, 25660, 118.0,122.0, 117.3,119.5, 'seed'),
-  ('2026-11-13', 3913.97, 25690, 119.1,123.4, 118.1,119.9, 'seed')
-on conflict (date) do nothing;
+-- ⚠️ KHÔNG seed giá nữa. Trước đây file này chèn 13 dòng giá BỊA (source='seed')
+-- để biểu đồ có đường cong minh hoạ — số đó SAI, đã xoá khỏi database (29/11/2026).
+-- Lịch sử thật đã được nạp: 12/2025–10/2026 (source='history', giá SJC từ giavang.tv,
+-- thế giới/tỷ giá từ XE) + các ngày từ 13/11/2026 (source='sjc', cron ghi mỗi ngày).
+-- Nếu cần dựng lại từ đầu: để trống bảng prices, cron + tầng data sẽ tự điền giá thật;
+-- muốn có lại lịch sử cũ thì tra nguồn thật rồi chèn, đừng seed số bịa.
 
 -- Phân tích mẫu
 insert into public.analysis (trend, week_outlook, month_outlook, drivers, technical, summary) values (

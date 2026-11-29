@@ -8,18 +8,23 @@ export default function Header({ email }: { email: string | null }) {
       <div className="container site-header-inner">
         <Link href="/" className="brand">
           <span className="brand-mark">◆</span>
-          <span>
+          <span className="brand-text">
             Vàng&nbsp;<span style={{ color: "var(--gold)" }}>&amp;</span>&nbsp;Tài
             sản
           </span>
         </Link>
 
         <nav className="nav">
-          <Link className="nav-link" href="/">
+          <Link className="nav-link nav-home" href="/">
             Bảng giá
           </Link>
-          <Link className="nav-link" href="/tai-san">
-            Tài sản của tôi
+          <Link className="nav-link nav-asset" href="/tai-san">
+            <span className="nav-asset-ico" aria-hidden>
+              💰
+            </span>
+            <span>
+              Tài sản<span className="nav-asset-suffix">&nbsp;của tôi</span>
+            </span>
           </Link>
         </nav>
 
