@@ -66,3 +66,7 @@ GET /api/cron/update-prices?secret=<CRON_SECRET>
 Phát hành theo giấy phép [MIT](LICENSE): được dùng, sửa, chia sẻ, kể cả cho mục đích thương mại, miễn giữ lại thông báo bản quyền.
 
 Giá vàng trong app chỉ để tham khảo, không phải lời khuyên đầu tư.
+
+## Tác giả
+
+Trần Hoài Nam ([@hoainamreco-max](https://github.com/hoainamreco-max)). Góp ý, báo lỗi: mở Issue trên repo.
